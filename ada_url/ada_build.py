@@ -16,7 +16,15 @@ ada_obj = Extension(
     extra_compile_args=compile_args,
 )
 
-libraries = ['stdc++'] if platform == 'linux' else []
+# The extension gets linked with cc, which doesn't add the C++ runtime:
+# without it the import fails on undefined symbols. Link the default
+# runtime of each system's compiler: libc++ for clang, libstdc++ for GCC.
+if platform.startswith(('linux', 'netbsd', 'dragonfly')):
+    libraries = ['stdc++']
+elif platform.startswith(('freebsd', 'openbsd')):
+    libraries = ['c++']
+else:
+    libraries = []
 
 ffi_builder = FFI()
 ffi_builder.set_source(

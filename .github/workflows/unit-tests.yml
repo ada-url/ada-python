@@ -49,3 +49,28 @@ jobs:
     - name: Check docs
       run: |
         make docs
+
+  # No FreeBSD wheels are published, so users there build from the
+  # sdist. Test that path, from outside the source tree, so the tests
+  # import the installed package.
+  freebsd:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Build and test on FreeBSD
+      uses: vmactions/freebsd-vm@v1
+      with:
+        release: "15.1"
+        copyback: false
+        prepare: |
+          pkg install -y python3 libffi pkgconf
+        run: |
+          set -e
+          src="$(pwd)"
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/python -m pip install -U pip build
+          /tmp/venv/bin/python -m build --sdist --outdir /tmp/dist .
+          /tmp/venv/bin/python -m pip install /tmp/dist/*.tar.gz
+          cd /tmp
+          /tmp/venv/bin/python -m unittest discover -s "$src/tests"
