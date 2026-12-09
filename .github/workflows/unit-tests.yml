@@ -49,3 +49,27 @@ jobs:
     - name: Check docs
       run: |
         make docs
+    - name: Check package
+      run: |
+        make check_package
+
+  freebsd:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Build and test on FreeBSD
+      uses: vmactions/freebsd-vm@v1
+      with:
+        release: "15.1"
+        cache-after-prepare: true
+        copyback: false
+        prepare: |
+          pkg install -y python3 libffi pkgconf
+          python3 -m venv /tmp/venv
+        run: |
+          export PATH="/tmp/venv/bin:$PATH"
+          make test_requirements
+          make package
+          pip install -e .
+          make test

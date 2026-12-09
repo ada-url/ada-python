@@ -16,13 +16,13 @@ ada_obj = Extension(
     extra_compile_args=compile_args,
 )
 
-libraries = ['stdc++'] if platform == 'linux' else []
-
 ffi_builder = FFI()
 ffi_builder.set_source(
     'ada_url._ada_wrapper',
     '# include "ada_c.h"',
-    libraries=libraries,
+    # ada.cpp needs the C++ runtime. Linking with the C++ compiler driver
+    # pulls in the right one (libstdc++ or libc++) on every platform.
+    language='c++',
     include_dirs=[file_dir],
     extra_objects=[ada_obj],
 )
