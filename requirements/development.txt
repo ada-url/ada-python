@@ -1,11 +1,7 @@
-build
-coverage
 ruff
-setuptools>=83.0.0
-packaging>=26.2
 Sphinx
 twine
-urllib3
 wheel
 
+-r test.txt
 -r base.txt
