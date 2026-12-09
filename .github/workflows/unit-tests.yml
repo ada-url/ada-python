@@ -62,15 +62,12 @@ jobs:
       uses: vmactions/freebsd-vm@v1
       with:
         release: "15.1"
+        cache-after-prepare: true
         copyback: false
         prepare: |
           pkg install -y python3 libffi pkgconf
         run: |
-          set -e
-          src="$(pwd)"
-          python3 -m venv /tmp/venv
-          /tmp/venv/bin/python -m pip install -U pip build
-          /tmp/venv/bin/python -m build --sdist --outdir /tmp/dist .
-          /tmp/venv/bin/python -m pip install /tmp/dist/*.tar.gz
-          cd /tmp
-          /tmp/venv/bin/python -m unittest discover -s "$src/tests"
+          make requirements
+          make package
+          pip install -e .
+          make coverage
