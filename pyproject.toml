@@ -26,13 +26,15 @@ Documentation = "https://ada-url.readthedocs.io"
 Repository = "https://github.com/ada-url/ada-python"
 
 [tool.setuptools.packages.find]
-exclude = ["tests"]
+include = ["ada_url"]
 
+# The C++ sources are only needed to build the extension. MANIFEST.in keeps
+# them in the sdist, and the wheel ships only the compiled module.
 [tool.setuptools]
-include-package-data = true
+include-package-data = false
 
 [tool.setuptools.package-data]
-ada_url = ["*.c", "*.h", "*.o"]
+ada_url = ["py.typed"]
 
 [tool.ruff]
 line-length = 88
